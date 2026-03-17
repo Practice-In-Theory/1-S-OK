@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="1秒写表 - 支持京东和腾讯渠道的人群圈选工具">
+    <meta name="keywords" content="1秒写表, 人群圈选, 京东, 腾讯, Excel导出">
+    <title>1秒写表</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></div>
+    
+    <div class="container">
+        <h1>1秒写表</h1>
+        
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h2>渠道选择</h2>
+                    <div class="channel-group">
+                        <h3>京东渠道</h3>
+                        <button type="button" id="jdSkuModeBtn" class="channel-btn">SKU人群</button>
+                        <button type="button" id="jdBrandModeBtn" class="channel-btn active">品牌人群</button>
+                        <button type="button" id="jdCategoryModeBtn" class="channel-btn">类目人群</button>
+                        <button type="button" id="jdFeatureModeBtn" class="channel-btn">特征人群</button>
+                    </div>
+                    <div class="channel-group">
+                        <h3>腾讯渠道</h3>
+                        <button type="button" id="txBrandModeBtn" class="channel-btn">品牌人群</button>
+                        <button type="button" id="txCategoryModeBtn" class="channel-btn">类目人群</button>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h2>功能介绍</h2>
+                    <div class="feature-group">
+                        <h3 class="feature-toggle" data-target="feature-features">功能特点</h3>
+                        <div id="feature-features" class="feature-content">
+                            <ul>
+                                <li>多渠道支持：支持京东渠道和腾讯渠道</li>
+                                <li>多种人群圈选：SKU人群、品牌人群、类目人群、特征人群</li>
+                                <li>多SKU和品牌支持：支持多个SKU和品牌类别，用英文逗号分隔</li>
+                                <li>时间周期设置：支持不同时间周期的行为数据筛选</li>
+                                <li>Excel导出：生成Excel文件用于人群定向</li>
+                                <li>状态保存：切换模式时自动保存各模块的生成结果和输入值</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="feature-group">
+                        <h3 class="feature-toggle" data-target="feature-basic">基本操作</h3>
+                        <div id="feature-basic" class="feature-content">
+                            <ol>
+                                <li>选择渠道：在左侧边栏选择京东渠道或腾讯渠道</li>
+                                <li>选择模式：在选定渠道下选择SKU人群、品牌人群、类目人群或特征人群模式</li>
+                                <li>输入信息：填写SKU和相关类目信息</li>
+                                <li>生成表格：点击"生成表格"按钮生成人群表格</li>
+                                <li>下载表格：点击"下载表格"按钮导出Excel文件</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="feature-group">
+                        <h3 class="feature-toggle" data-target="feature-modes">模式说明</h3>
+                        <div id="feature-modes" class="feature-content">
+                            <ul>
+                                <li>SKU人群模式：根据SKU和商品名称生成SKU人群表格</li>
+                                <li>品牌人群模式：根据SKU和品牌类别生成品牌人群表格</li>
+                                <li>类目人群模式：根据SKU和类目生成类目人群表格</li>
+                                <li>特征人群模式：根据SKU、类目和特征标签生成特征人群表格（仅保留15/30浏未）</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="feature-group">
+                        <h3 class="feature-toggle" data-target="feature-feedback">优化反馈</h3>
+                        <div id="feature-feedback" class="feature-content">
+                            <p>如有优化建议或问题，欢迎扫码添加微信反馈</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main content -->
+            <div class="content">
+                <div id="featureContent" class="feature-content-area" style="display: none;">
+                    <h2 id="featureContentTitle"></h2>
+                    <div id="featureContentBody"></div>
+                </div>
+                
+                <div id="mainFormContent">
+                    <form id="inputForm">
+                        <div class="form-group">
+                            <label for="sku">SKU:</label>
+                            <input type="text" id="sku" name="sku" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label id="brandLabel" for="brand">品牌三级类目:</label>
+                            <input type="text" id="brand" name="brand" required>
+                        </div>
+                        
+                        <!-- Feature user specific inputs -->
+                        <div class="form-group" id="featureInputs" style="display: none;">
+                            <label for="featureCategory">特征标签三级分类:</label>
+                            <input type="text" id="featureCategory" name="featureCategory">
+                        </div>
+                        
+                        <div class="form-group" id="featureNameInputs" style="display: none;">
+                            <label for="featureName">特征标签名称:</label>
+                            <input type="text" id="featureName" name="featureName">
+                        </div>
+                        
+                        <div class="form-group" id="featureFilterInputs" style="display: none;">
+                            <label for="featureFilter">特征标签筛选项:</label>
+                            <input type="text" id="featureFilter" name="featureFilter">
+                        </div>
+                        
+                        <button type="submit">生成表格</button>
+                    </form>
+                    
+                    <div class="table-container">
+                        <!-- 表格将由JavaScript动态生成 -->
+                    </div>
+                    
+                    <button id="downloadBtn" style="display: none;">下载表格</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 粒子背景脚本 -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        window.onload = function() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: {
+                        value: 150,
+                        density: {
+                            enable: true,
+                            value_area: 800
+                        }
+                    },
+                    color: {
+                        value: "#4CAF50"
+                    },
+                    shape: {
+                        type: "circle",
+                        stroke: {
+                            width: 0,
+                            color: "#000000"
+                        }
+                    },
+                    opacity: {
+                        value: 0.6,
+                        random: true
+                    },
+                    size: {
+                        value: 5,
+                        random: true
+                    },
+                    line_linked: {
+                        enable: true,
+                        distance: 120,
+                        color: "#4CAF50",
+                        opacity: 0.4,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 2,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "window",
+                    events: {
+                        onhover: {
+                            enable: true,
+                            mode: "grab"
+                        },
+                        onclick: {
+                            enable: true,
+                            mode: "push"
+                        },
+                        resize: true
+                    },
+                    modes: {
+                        grab: {
+                            distance: 140,
+                            line_linked: {
+                                opacity: 1
+                            }
+                        },
+                        push: {
+                            particles_nb: 4
+                        }
+                    }
+                },
+                retina_detect: true
+            });
+        };
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
